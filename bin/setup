@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Prepares a development environment: checks the Ruby version, installs
+# dependencies, and runs the specs and lint once.
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+expected_ruby = File.read(File.join(APP_ROOT, ".ruby-version")).strip
+unless expected_ruby == RUBY_VERSION
+  abort "Ruby #{expected_ruby} is required (found #{RUBY_VERSION}). " \
+        "Use the dev container, or install it with rbenv, asdf or mise."
+end
+
+def run!(command)
+  puts "\n== #{command} =="
+  system(command, exception: true, chdir: APP_ROOT)
+end
+
+run!("bundle install")
+run!("bundle exec rake")

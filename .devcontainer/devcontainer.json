@@ -1,0 +1,9 @@
+{
+  "name": "checkout_tax",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "dev",
+  "postCreateCommand": "bin/setup"
+}
