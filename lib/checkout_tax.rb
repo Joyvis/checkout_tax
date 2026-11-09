@@ -11,6 +11,8 @@ require_relative "checkout_tax/receipt"
 require_relative "checkout_tax/receipt_builder"
 require_relative "checkout_tax/errors"
 require_relative "checkout_tax/payload_validator"
+require_relative "checkout_tax/basket_builder"
+require_relative "checkout_tax/calculator"
 
 # Sales tax and import duty calculation for checkout carts.
 module CheckoutTax
