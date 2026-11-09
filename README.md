@@ -2,8 +2,6 @@
 
 Sales tax and import duty for checkout carts, with itemised receipts. A dependency-free Ruby gem.
 
-[![CI](https://github.com/Joyvis/checkout_tax/actions/workflows/ci.yml/badge.svg)](https://github.com/Joyvis/checkout_tax/actions/workflows/ci.yml)
-
 - [Overview](#overview)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
@@ -212,7 +210,7 @@ isn't a `CheckoutTax::Error` is a bug: it is logged and re-raised unchanged.
 
 ```ruby
 # Gemfile
-gem "checkout_tax", git: "https://github.com/Joyvis/checkout_tax", tag: "v0.1.0"
+gem "checkout_tax", path: "../checkout_tax"     # or git: "<repository URL>", tag: "v0.1.0"
 ```
 
 ```ruby
