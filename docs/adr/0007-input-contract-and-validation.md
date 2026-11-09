@@ -37,6 +37,7 @@ explicit, actionable error — never a wrong receipt.
 | `imported` | `true` or `false` exactly |
 | `reference` | optional; a string when present; echoed back, otherwise not validated |
 
+- The library takes the payload as a Hash with string keys, exactly as `JSON.parse` returns it.
 - Unknown fields are ignored, so callers can forward their own cart objects.
 - `description` is printed verbatim on the receipt: it is a purchase-time snapshot, and the
   caller controls wording such as plurals.
@@ -71,16 +72,22 @@ Items keep the request order. `reference` appears only when it was sent.
 1. `JsonPayload`: payload larger than `max_bytes` → `payload_too_large`; invalid JSON →
    `malformed_json`. Raises `MalformedPayloadError`.
 2. `PayloadValidator`: every rule above. **All** errors are collected, not only the first.
-   Raises `InvalidPayloadError`, whose `#errors` lists `path`, `code` and `message`.
+   Raises `InvalidPayloadError`, whose `#details` lists `path`, `code` and `message`.
+   Codes: `invalid_type`, `missing`, `empty`, `too_many_items`, `blank`, `invalid_characters`,
+   `out_of_range`, `invalid_format`, `unknown_value`. When `items` itself is wrong (missing, not an
+   array, empty, too many), the items aren't inspected.
 3. Domain value objects check their own invariants, so invalid objects can't exist even when the
    library is used without JSON.
 
 ### Error envelope
 
+Every library error renders the same envelope through `#to_h`:
+
 ```json
 {
   "error": {
     "code": "invalid_payload",
+    "message": "payload has 2 errors: items[0].unit_price must be a decimal string with 2 places; items[2].tax_class must be one of: books, food, medical, general",
     "details": [
       { "path": "items[0].unit_price", "code": "invalid_format", "message": "must be a decimal string with 2 places" },
       { "path": "items[2].tax_class", "code": "unknown_value", "message": "must be one of: books, food, medical, general" }
@@ -88,6 +95,9 @@ Items keep the request order. `reference` appears only when it was sent.
   }
 }
 ```
+
+A `MalformedPayloadError` uses its own code (`payload_too_large` or `malformed_json`), a message,
+and an empty `details` list.
 
 ### Errors and bugs
 
