@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "description": "imported bottle of perfume", "quantity": 1, "unit_price": "27.99", "tax_class": "general", "imported": true },
+    { "description": "bottle of perfume", "quantity": 1, "unit_price": "18.99", "tax_class": "general", "imported": false },
+    { "description": "packet of headache pills", "quantity": 1, "unit_price": "9.75", "tax_class": "medical", "imported": false },
+    { "description": "imported boxes of chocolates", "quantity": 3, "unit_price": "11.25", "tax_class": "food", "imported": true }
+  ]
+}

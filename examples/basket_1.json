@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "description": "book", "quantity": 2, "unit_price": "12.49", "tax_class": "books", "imported": false },
+    { "description": "music CD", "quantity": 1, "unit_price": "14.99", "tax_class": "general", "imported": false },
+    { "description": "chocolate bar", "quantity": 1, "unit_price": "0.85", "tax_class": "food", "imported": false }
+  ]
+}

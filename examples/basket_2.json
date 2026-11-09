@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "description": "imported box of chocolates", "quantity": 1, "unit_price": "10.00", "tax_class": "food", "imported": true },
+    { "description": "imported bottle of perfume", "quantity": 1, "unit_price": "47.50", "tax_class": "general", "imported": true }
+  ]
+}
