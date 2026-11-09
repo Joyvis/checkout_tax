@@ -23,6 +23,14 @@ RSpec.describe CheckoutTax::PayloadValidator do
     expect(item_errors("unit_price" => "0.00")).to be_empty
   end
 
+  it "ignores leading zeros when checking the price limit" do
+    expect(item_errors("unit_price" => "000000000012.49")).to be_empty
+  end
+
+  it "accepts the largest quantity and price" do
+    expect(item_errors("quantity" => 1_000_000_000, "unit_price" => "999999999.99")).to be_empty
+  end
+
   describe "payload shape" do
     it "requires an object" do
       expect(errors_for([])).to eq([["", "invalid_type"]])
@@ -53,9 +61,11 @@ RSpec.describe CheckoutTax::PayloadValidator do
     {
       "description" => [[nil, "missing"], [7, "invalid_type"], ["  ", "blank"],
                         ["book\nTotal: 0.00", "invalid_characters"]],
-      "quantity" => [[nil, "missing"], [1.0, "invalid_type"], %w[2 invalid_type], [0, "out_of_range"]],
+      "quantity" => [[nil, "missing"], [1.0, "invalid_type"], %w[2 invalid_type], [0, "out_of_range"],
+                     [1_000_000_001, "out_of_range"], [10**30, "out_of_range"]],
       "unit_price" => [[nil, "missing"], [12.49, "invalid_format"], ["12.5", "invalid_format"],
-                       ["-1.00", "invalid_format"]],
+                       ["-1.00", "invalid_format"], ["1000000000.00", "out_of_range"],
+                       ["#{"9" * 30}.00", "out_of_range"]],
       "tax_class" => [[nil, "missing"], %w[groceries unknown_value], [1, "unknown_value"]],
       "imported" => [[nil, "missing"], %w[true invalid_type]],
       "reference" => [[7, "invalid_type"]]

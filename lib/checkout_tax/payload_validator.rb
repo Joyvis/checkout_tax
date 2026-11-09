@@ -16,13 +16,18 @@ module CheckoutTax
       end,
       "quantity" => lambda do |value|
         return ["invalid_type", "must be an integer"] unless value.is_a?(Integer)
+        return ["out_of_range", "must be greater than 0"] unless value.positive?
 
-        ["out_of_range", "must be greater than 0"] unless value.positive?
+        ["out_of_range", "must be at most #{LineItem::MAX_QUANTITY}"] if value > LineItem::MAX_QUANTITY
       end,
       "unit_price" => lambda do |value|
         unless value.is_a?(String) && value.match?(Money::DECIMAL_FORMAT)
-          ["invalid_format", "must be a decimal string with 2 places"]
+          return ["invalid_format", "must be a decimal string with 2 places"]
         end
+
+        # Compared by length (leading zeros ignored), so a huge number is never converted.
+        max = LineItem::MAX_UNIT_PRICE.to_s
+        ["out_of_range", "must be at most #{max}"] if value.sub(/\A0+(?=\d)/, "").length > max.length
       end,
       "tax_class" => lambda do |value|
         unless TaxClass::ALL.map(&:to_s).include?(value)

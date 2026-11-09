@@ -31,8 +31,8 @@ explicit, actionable error — never a wrong receipt.
 |---|---|
 | `items` | array, not empty, at most `max_items` entries (ADR 0009) |
 | `description` | string, not blank, no control characters (newlines included) |
-| `quantity` | integer greater than zero; no upper bound |
-| `unit_price` | string matching `^\d+\.\d{2}$`; `"0.00"` allowed; no upper bound |
+| `quantity` | integer from 1 to 1,000,000,000 |
+| `unit_price` | string matching `^\d+\.\d{2}$`, from `"0.00"` to `"999999999.99"` |
 | `tax_class` | one of `books`, `food`, `medical`, `general` (ADR 0003) |
 | `imported` | `true` or `false` exactly |
 | `reference` | optional; a string when present; echoed back, otherwise not validated |
@@ -44,8 +44,10 @@ explicit, actionable error — never a wrong receipt.
   caller controls wording such as plurals.
 - Control characters are rejected because a newline in a description would inject fake lines
   into the text receipt (`"book\nTotal: 0.00"`).
-- No upper bounds on quantity or price: Ruby integers don't overflow, a large quantity costs one
-  multiplication, and size is already bounded by the payload limit.
+- Quantity and price have upper bounds far above any real cart. Ruby integers don't overflow, but
+  converting and formatting numbers with hundreds of thousands of digits is expensive: a 1 MB
+  payload with one such number took about 0.2 s of CPU, a hundred times a normal request. The
+  price bound is checked on the string's length, so an oversized number is never converted.
 
 ### Response
 

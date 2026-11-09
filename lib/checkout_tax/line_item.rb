@@ -7,11 +7,14 @@ module CheckoutTax
   # when the library is used without JSON. See docs/adr/0007-input-contract-and-validation.md.
   class LineItem
     CONTROL_CHARACTERS = /[[:cntrl:]]/
+    # Large enough for any real cart; bounded because formatting huge integers costs CPU.
+    MAX_QUANTITY = 1_000_000_000
+    MAX_UNIT_PRICE = Money.new(cents: 99_999_999_999) # 999999999.99
 
     INVARIANTS = {
       description: ->(value) { value.is_a?(String) && !value.strip.empty? && !value.match?(CONTROL_CHARACTERS) },
-      quantity: ->(value) { value.is_a?(Integer) && value.positive? },
-      unit_price: ->(value) { value.is_a?(Money) },
+      quantity: ->(value) { value.is_a?(Integer) && value.between?(1, MAX_QUANTITY) },
+      unit_price: ->(value) { value.is_a?(Money) && value.cents <= MAX_UNIT_PRICE.cents },
       tax_class: ->(value) { TaxClass.valid?(value) },
       imported: ->(value) { [true, false].include?(value) },
       reference: ->(value) { value.nil? || value.is_a?(String) }

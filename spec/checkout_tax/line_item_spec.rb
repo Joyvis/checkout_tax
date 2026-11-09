@@ -29,8 +29,8 @@ RSpec.describe CheckoutTax::LineItem do
 
   {
     description: ["", "   ", "book\nTotal: 0.00", "tab\there", nil],
-    quantity: [0, -1, 1.5, "1", nil],
-    unit_price: ["10.00", 10, nil],
+    quantity: [0, -1, 1.5, "1", nil, 1_000_000_001],
+    unit_price: ["10.00", 10, nil, CheckoutTax::Money.new(cents: 100_000_000_000)],
     tax_class: [:groceries, "food", nil],
     imported: ["true", 1, nil],
     reference: [7, :ref]
