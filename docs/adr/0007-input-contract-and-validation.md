@@ -30,7 +30,7 @@ explicit, actionable error — never a wrong receipt.
 | Field | Rule |
 |---|---|
 | `items` | array, not empty, at most `max_items` entries (ADR 0009) |
-| `description` | UTF-8 string, not blank, no control characters (newlines included) |
+| `description` | UTF-8 string, not blank, no control characters (newlines included) or text-direction marks |
 | `quantity` | integer from 1 to 1,000,000,000 |
 | `unit_price` | string matching `^\d+\.\d{2}$`, from `"0.00"` to `"999999999.99"` |
 | `tax_class` | one of `books`, `food`, `medical`, `general` (ADR 0003) |
@@ -45,7 +45,9 @@ explicit, actionable error — never a wrong receipt.
 - Text must be valid UTF-8 (plain ASCII in any encoding is fine). Invalid bytes are a caller error
   (`invalid_encoding`), not a bug in the library.
 - Control characters are rejected because a newline in a description would inject fake lines
-  into the text receipt (`"book\nTotal: 0.00"`).
+  into the text receipt (`"book\nTotal: 0.00"`). Unicode text-direction marks (U+202A–U+202E,
+  U+2066–U+2069) are rejected too: they can make a receipt display something other than what it
+  contains. Other invisible characters, such as the joiner used in emoji, are allowed.
 - Quantity and price have upper bounds far above any real cart. Ruby integers don't overflow, but
   converting and formatting numbers with hundreds of thousands of digits is expensive: a 1 MB
   payload with one such number took about 0.2 s of CPU, a hundred times a normal request. The

@@ -12,7 +12,7 @@ module CheckoutTax
         return ["blank", "must not be blank"] if value.strip.empty?
 
         if value.match?(LineItem::CONTROL_CHARACTERS)
-          ["invalid_characters", "must not contain control characters such as line breaks"]
+          ["invalid_characters", "must not contain control characters such as line breaks or text-direction marks"]
         end
       end,
       "quantity" => lambda do |value|

@@ -6,7 +6,9 @@ module CheckoutTax
   # One cart line. Rejects invalid state on construction, so an invalid item can't exist even
   # when the library is used without JSON. See docs/adr/0007-input-contract-and-validation.md.
   class LineItem
-    CONTROL_CHARACTERS = /[[:cntrl:]]/
+    # Line breaks and other control characters would forge receipt lines; text-direction marks
+    # (U+202A-U+202E, U+2066-U+2069) can visually reorder what a receipt shows.
+    CONTROL_CHARACTERS = /[[:cntrl:]\u202A-\u202E\u2066-\u2069]/
     # Large enough for any real cart; bounded because formatting huge integers costs CPU.
     MAX_QUANTITY = 1_000_000_000
     MAX_UNIT_PRICE = Money.new(cents: 99_999_999_999) # 999999999.99

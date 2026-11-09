@@ -28,7 +28,7 @@ RSpec.describe CheckoutTax::LineItem do
   end
 
   {
-    description: ["", "   ", "book\nTotal: 0.00", "tab\there", nil, "caf\xC3".dup.force_encoding(Encoding::UTF_8)],
+    description: ["", "   ", "book\nTotal: 0.00", "tab\there", "book\u202E", nil, "caf\xC3".dup.force_encoding(Encoding::UTF_8)],
     quantity: [0, -1, 1.5, "1", nil, 1_000_000_001],
     unit_price: ["10.00", 10, nil, CheckoutTax::Money.new(cents: 100_000_000_000)],
     tax_class: [:groceries, "food", nil],

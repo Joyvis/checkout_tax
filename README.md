@@ -159,7 +159,7 @@ The layers and the reasons behind them are in [ADR 0001](docs/adr/0001-library-a
 | Field | Rule |
 |---|---|
 | `items` | array, 1 to `max_items` entries (default 1,000) |
-| `description` | non-blank string, printed as-is on the receipt; no line breaks or other control characters |
+| `description` | non-blank UTF-8 string, printed as-is on the receipt; no line breaks, other control characters or text-direction marks |
 | `quantity` | integer from 1 to 1,000,000,000 |
 | `unit_price` | string with two decimals, from `"0.00"` to `"999999999.99"` |
 | `tax_class` | `books`, `food`, `medical` or `general` — map your catalog categories to these |

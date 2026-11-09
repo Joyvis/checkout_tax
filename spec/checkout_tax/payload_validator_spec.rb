@@ -60,7 +60,8 @@ RSpec.describe CheckoutTax::PayloadValidator do
   describe "item fields" do
     {
       "description" => [[nil, "missing"], [7, "invalid_type"], ["  ", "blank"],
-                        ["book\nTotal: 0.00", "invalid_characters"]],
+                        ["book\nTotal: 0.00", "invalid_characters"], ["book\u202E00.0", "invalid_characters"],
+                        ["book\u2066", "invalid_characters"]],
       "quantity" => [[nil, "missing"], [1.0, "invalid_type"], %w[2 invalid_type], [0, "out_of_range"],
                      [1_000_000_001, "out_of_range"], [10**30, "out_of_range"]],
       "unit_price" => [[nil, "missing"], [12.49, "invalid_format"], ["12.5", "invalid_format"],
@@ -90,6 +91,10 @@ RSpec.describe CheckoutTax::PayloadValidator do
           expect(item_errors(field => value)).to eq([["items[0].#{field}", "invalid_encoding"]])
         end
       end
+    end
+
+    it "accepts other invisible characters, such as the joiner used in emoji" do
+      expect(item_errors("description" => "family \u{1F468}\u200D\u{1F469}")).to be_empty
     end
 
     it "accepts ASCII text in another encoding" do
