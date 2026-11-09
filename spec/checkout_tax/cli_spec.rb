@@ -7,8 +7,9 @@ RSpec.describe CheckoutTax::CLI do
   let(:stdout) { StringIO.new }
   let(:stderr) { StringIO.new }
 
-  def run_cli(*argv, stdin: "", calculator: CheckoutTax::Calculator.new)
-    described_class.new(stdin: StringIO.new(stdin), stdout: stdout, stderr: stderr, calculator: calculator).run(argv)
+  def run_cli(*argv, stdin: "", calculator: CheckoutTax::Calculator.new, max_bytes: 1_000_000)
+    described_class.new(stdin: stdin.is_a?(StringIO) ? stdin : StringIO.new(stdin), stdout: stdout, stderr: stderr,
+                        calculator: calculator, max_bytes: max_bytes).run(argv)
   end
 
   it "returns 0 and prints the receipt" do
@@ -22,6 +23,13 @@ RSpec.describe CheckoutTax::CLI do
     run_cli("--correlation-id", "abc-123", stdin: JSON.generate(build(:payload)), calculator: calculator)
 
     expect(calculator).to have_received(:call).with(build(:payload), correlation_id: "abc-123")
+  end
+
+  it "reads no more than the byte limit plus one, then rejects the input" do
+    input = StringIO.new("x" * 50)
+
+    expect([run_cli(stdin: input, max_bytes: 10), input.pos, stderr.string])
+      .to eq([1, 11, "payload is larger than 10 bytes\n"])
   end
 
   it "returns 2 when given more than one file" do

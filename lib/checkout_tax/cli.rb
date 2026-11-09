@@ -17,11 +17,13 @@ module CheckoutTax
     class UsageError < StandardError
     end
 
-    def initialize(stdin: $stdin, stdout: $stdout, stderr: $stderr, calculator: Calculator.new)
+    def initialize(stdin: $stdin, stdout: $stdout, stderr: $stderr, calculator: Calculator.new,
+                   max_bytes: JsonPayload::DEFAULT_MAX_BYTES)
       @stdin = stdin
       @stdout = stdout
       @stderr = stderr
       @calculator = calculator
+      @max_bytes = max_bytes
     end
 
     def run(argv)
@@ -37,7 +39,7 @@ module CheckoutTax
     private
 
     def execute(options)
-      payload = JsonPayload.parse(read_input(options[:file]))
+      payload = JsonPayload.parse(read_input(options[:file]), max_bytes: @max_bytes)
       @stdout.write(render(@calculator.call(payload, correlation_id: options[:correlation_id]), options[:format]))
       EXIT_OK
     rescue StandardError => e
@@ -82,7 +84,13 @@ module CheckoutTax
       "#{JSON.pretty_generate(ReceiptSerializer.call(receipt))}\n"
     end
 
-    def read_input(file) = file ? File.read(file) : @stdin.read
+    # Reads one byte past the limit, enough for JsonPayload to reject an oversized input without
+    # loading all of it.
+    def read_input(file)
+      limit = @max_bytes + 1
+      body = file ? File.open(file, "rb") { |io| io.read(limit) } : @stdin.read(limit)
+      (body || +"").force_encoding(Encoding::UTF_8)
+    end
 
     def report(error, format)
       return reject(JSON.pretty_generate(error.to_h)) if format == "json"
