@@ -37,7 +37,8 @@ explicit, actionable error — never a wrong receipt.
 | `imported` | `true` or `false` exactly |
 | `reference` | optional; a string when present; echoed back, otherwise not validated |
 
-- The library takes the payload as a Hash with string keys, exactly as `JSON.parse` returns it.
+- The library takes the payload as a Hash with string keys (as `JSON.parse` returns it) or symbol
+  keys (as Ruby callers often write it). Only keys are normalised; values must match the contract.
 - Unknown fields are ignored, so callers can forward their own cart objects.
 - `description` is printed verbatim on the receipt: it is a purchase-time snapshot, and the
   caller controls wording such as plurals.

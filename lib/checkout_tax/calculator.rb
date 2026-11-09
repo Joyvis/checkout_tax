@@ -19,15 +19,13 @@ module CheckoutTax
       freeze
     end
 
-    # Takes a payload Hash (string keys, as from JSON.parse) and returns a Receipt.
+    # Takes a payload Hash (string or symbol keys) and returns a Receipt.
     # Raises InvalidPayloadError when the payload breaks the contract. Any other exception is a
     # bug: it is logged and re-raised unchanged.
     def call(payload, correlation_id: nil)
+      payload = stringify_keys(payload)
       @telemetry.calculation(item_count: item_count(payload), correlation_id: correlation_id) do
-        errors = @validator.validate(payload)
-        reject(errors, correlation_id) unless errors.empty?
-
-        @receipt_builder.build(BasketBuilder.build(payload))
+        compute(payload, correlation_id)
       end
     rescue Error
       raise
@@ -38,9 +36,27 @@ module CheckoutTax
 
     private
 
+    def compute(payload, correlation_id)
+      errors = @validator.validate(payload)
+      reject(errors, correlation_id) unless errors.empty?
+
+      @receipt_builder.build(BasketBuilder.build(payload))
+    end
+
     def reject(errors, correlation_id)
       @telemetry.invalid_payload(errors, correlation_id: correlation_id)
       raise InvalidPayloadError, errors
+    end
+
+    # JSON.parse yields string keys; Ruby callers often use symbols. Values are left untouched.
+    def stringify_keys(payload)
+      return payload unless payload.is_a?(Hash)
+
+      payload = payload.transform_keys(&:to_s)
+      items = payload["items"]
+      return payload unless items.is_a?(Array)
+
+      payload.merge("items" => items.map { |item| item.is_a?(Hash) ? item.transform_keys(&:to_s) : item })
     end
 
     def item_count(payload)

@@ -17,6 +17,13 @@ RSpec.describe CheckoutTax::Calculator do
       .to eq([["54.65", "24.98"], "7.15", "79.63"])
   end
 
+  it "accepts symbol keys from Ruby callers" do
+    symbol_keyed = { items: [{ description: "book", quantity: 2, unit_price: "12.49", tax_class: "books",
+                               imported: false, reference: "line-1" }] }
+
+    expect(calculator.call(symbol_keyed).lines.first.item.reference).to eq("line-1")
+  end
+
   it "raises InvalidPayloadError with every problem" do
     invalid = build(:payload, items: [build(:item_payload, quantity: 0, tax_class: "toys")])
 
