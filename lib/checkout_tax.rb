@@ -16,6 +16,7 @@ require_relative "checkout_tax/log_line"
 require_relative "checkout_tax/null_collaborators"
 require_relative "checkout_tax/telemetry"
 require_relative "checkout_tax/calculator"
+require_relative "checkout_tax/json_payload"
 
 # Sales tax and import duty calculation for checkout carts.
 module CheckoutTax
