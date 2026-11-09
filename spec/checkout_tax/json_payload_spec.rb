@@ -15,6 +15,11 @@ RSpec.describe CheckoutTax::JsonPayload do
     )
   end
 
+  it "never echoes the body in the error message" do
+    expect { described_class.parse('{"secret-value') }
+      .to raise_error(CheckoutTax::MalformedPayloadError, "payload is not valid JSON")
+  end
+
   it "rejects a payload over the byte limit before parsing it" do
     allow(JSON).to receive(:parse)
 

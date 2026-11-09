@@ -16,8 +16,9 @@ module CheckoutTax
       end
 
       JSON.parse(body)
-    rescue JSON::ParserError => e
-      raise MalformedPayloadError.new(code: "malformed_json", message: "payload is not valid JSON: #{e.message}")
+    rescue JSON::ParserError
+      # The parser's own message can quote the body, so it is never passed on (ADR 0008).
+      raise MalformedPayloadError.new(code: "malformed_json", message: "payload is not valid JSON")
     end
   end
 end
