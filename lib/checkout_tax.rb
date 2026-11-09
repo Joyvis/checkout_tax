@@ -6,6 +6,9 @@ require_relative "checkout_tax/tax_class"
 require_relative "checkout_tax/line_item"
 require_relative "checkout_tax/tax_rules"
 require_relative "checkout_tax/tax_policy"
+require_relative "checkout_tax/basket"
+require_relative "checkout_tax/receipt"
+require_relative "checkout_tax/receipt_builder"
 
 # Sales tax and import duty calculation for checkout carts.
 module CheckoutTax

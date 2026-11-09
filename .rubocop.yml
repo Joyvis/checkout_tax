@@ -14,3 +14,7 @@ Style/StringLiterals:
 
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
+
+# Reference baskets are naturally long literals; count each literal as one line.
+RSpec/ExampleLength:
+  CountAsOne: [array, hash, heredoc, method_call]
