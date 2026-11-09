@@ -16,16 +16,20 @@ these contracts:
 
 | Collaborator | Contract | Default | Where the contract comes from |
 |---|---|---|---|
-| `logger` | `#warn(message)`, `#error(message)` | `Logger.new(IO::NULL)` | Ruby's standard `::Logger` |
+| `logger` | `#warn(message)`, `#error(message)` | `CheckoutTax::NullLogger` | the interface of Ruby's `::Logger` |
 | `instrumenter` | `#instrument(name, payload) { ... }` — runs the block and returns its value | `CheckoutTax::NullInstrumenter` | the `ActiveSupport::Notifications` convention |
+
+`CheckoutTax::Telemetry` is the only object that talks to them.
 
 - The constructor checks `respond_to?` and raises `ArgumentError` at boot when an object doesn't
   honour its contract.
 - The specs use strict doubles that implement only these methods, so any use of a
   framework-specific method fails the suite.
-- The two contracts don't have the same standing: the logger's is Ruby's standard library; the
-  instrumenter's is a convention — the most widely adopted one, since Ruby has no standard
-  instrumentation API.
+- The two contracts don't have the same standing: the logger's is the interface of Ruby's
+  `::Logger`, which every Ruby logging library follows; the instrumenter's is a convention — the
+  most widely adopted one, since Ruby has no standard instrumentation API.
+- The default logger is our own no-op `NullLogger`, not `Logger.new(IO::NULL)`: `logger` is a
+  bundled gem since Ruby 4.0, so using it would add a runtime dependency.
 
 ### Events
 
@@ -66,7 +70,7 @@ requests or distributed tracing; a host using OpenTelemetry passes its trace id 
 |---|---|---|
 | Rails | `Rails.logger` | `ActiveSupport::Notifications` |
 | Hanami | the app logger | `Dry::Monitor::Notifications` (same `instrument` signature) |
-| Sinatra, Grape, plain Ruby | `Logger.new($stdout)` | an adapter (below) |
+| Sinatra, Grape, plain Ruby | `Logger.new($stdout)` (the `logger` gem) | an adapter (below) |
 
 Adapter for tools without `instrument`, here a StatsD client:
 

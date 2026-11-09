@@ -18,7 +18,7 @@ background job or a dedicated endpoint — we can't know which.
   | Layer | Objects | Knows about |
   |---|---|---|
   | Domain | `Money`, `TaxClass`, `LineItem`, `Basket`, `Receipt`, `BasicSalesTax`, `ImportDuty`, `TaxPolicy`, `ReceiptBuilder` | nothing outside itself |
-  | Application | `Calculator`, `PayloadValidator`, `BasketBuilder`, `NullInstrumenter` | domain, injected logger/instrumenter |
+  | Application | `Calculator`, `PayloadValidator`, `BasketBuilder`, `Telemetry`, `LogLine`, `NullLogger`, `NullInstrumenter` | domain, injected logger/instrumenter |
   | Adapters | `JsonPayload`, `TextFormatter`, `ReceiptSerializer`, `CLI` | JSON, text, stdin/stdout |
 
 - The public entry point is `CheckoutTax::Calculator#call`, which takes an already-parsed Hash.

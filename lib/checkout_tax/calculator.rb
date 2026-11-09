@@ -6,34 +6,46 @@ module CheckoutTax
   class Calculator
     DEFAULT_RULES = [TaxRules::BasicSalesTax.new, TaxRules::ImportDuty.new].freeze
     DEFAULT_MAX_ITEMS = 1_000
+    DEFAULT_LOG_FORMAT = :json
     RULE_CONTRACT = %i[applies_to? rate].freeze
 
-    def initialize(rules: DEFAULT_RULES, max_items: DEFAULT_MAX_ITEMS)
-      check_rules!(rules)
+    def initialize(rules: DEFAULT_RULES, max_items: DEFAULT_MAX_ITEMS, logger: NullLogger,
+                   instrumenter: NullInstrumenter, log_format: DEFAULT_LOG_FORMAT)
+      rules.each { |rule| Telemetry.check_contract!(:rules, rule, RULE_CONTRACT) }
 
       @validator = PayloadValidator.new(max_items: max_items)
       @receipt_builder = ReceiptBuilder.new(tax_policy: TaxPolicy.new(rules: rules))
+      @telemetry = Telemetry.new(logger: logger, instrumenter: instrumenter, log_format: log_format)
       freeze
     end
 
     # Takes a payload Hash (string keys, as from JSON.parse) and returns a Receipt.
-    # Raises InvalidPayloadError when the payload breaks the contract.
-    def call(payload)
-      errors = @validator.validate(payload)
-      raise InvalidPayloadError, errors unless errors.empty?
+    # Raises InvalidPayloadError when the payload breaks the contract. Any other exception is a
+    # bug: it is logged and re-raised unchanged.
+    def call(payload, correlation_id: nil)
+      @telemetry.calculation(item_count: item_count(payload), correlation_id: correlation_id) do
+        errors = @validator.validate(payload)
+        reject(errors, correlation_id) unless errors.empty?
 
-      @receipt_builder.build(BasketBuilder.build(payload))
+        @receipt_builder.build(BasketBuilder.build(payload))
+      end
+    rescue Error
+      raise
+    rescue StandardError => e
+      @telemetry.unexpected_error(e, correlation_id: correlation_id)
+      raise
     end
 
     private
 
-    def check_rules!(rules)
-      rules.each do |rule|
-        next if RULE_CONTRACT.all? { |method| rule.respond_to?(method) }
+    def reject(errors, correlation_id)
+      @telemetry.invalid_payload(errors, correlation_id: correlation_id)
+      raise InvalidPayloadError, errors
+    end
 
-        raise ArgumentError, "rules must respond to #{RULE_CONTRACT.map { |m| "##{m}" }.join(" and ")}, " \
-                             "got #{rule.inspect}"
-      end
+    def item_count(payload)
+      items = payload["items"] if payload.is_a?(Hash)
+      items.size if items.is_a?(Array)
     end
   end
 end
