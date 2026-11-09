@@ -30,18 +30,20 @@ explicit, actionable error — never a wrong receipt.
 | Field | Rule |
 |---|---|
 | `items` | array, not empty, at most `max_items` entries (ADR 0009) |
-| `description` | string, not blank, no control characters (newlines included) |
+| `description` | UTF-8 string, not blank, no control characters (newlines included) |
 | `quantity` | integer from 1 to 1,000,000,000 |
 | `unit_price` | string matching `^\d+\.\d{2}$`, from `"0.00"` to `"999999999.99"` |
 | `tax_class` | one of `books`, `food`, `medical`, `general` (ADR 0003) |
 | `imported` | `true` or `false` exactly |
-| `reference` | optional; a string when present; echoed back, otherwise not validated |
+| `reference` | optional; a UTF-8 string when present; echoed back, otherwise not validated |
 
 - The library takes the payload as a Hash with string keys (as `JSON.parse` returns it) or symbol
   keys (as Ruby callers often write it). Only keys are normalised; values must match the contract.
 - Unknown fields are ignored, so callers can forward their own cart objects.
 - `description` is printed verbatim on the receipt: it is a purchase-time snapshot, and the
   caller controls wording such as plurals.
+- Text must be valid UTF-8 (plain ASCII in any encoding is fine). Invalid bytes are a caller error
+  (`invalid_encoding`), not a bug in the library.
 - Control characters are rejected because a newline in a description would inject fake lines
   into the text receipt (`"book\nTotal: 0.00"`).
 - Quantity and price have upper bounds far above any real cart. Ruby integers don't overflow, but
@@ -76,7 +78,8 @@ Items keep the request order. `reference` appears only when it was sent.
    `malformed_json`. Raises `MalformedPayloadError`.
 2. `PayloadValidator`: every rule above. **All** errors are collected, not only the first.
    Raises `InvalidPayloadError`, whose `#details` lists `path`, `code` and `message`.
-   Codes: `invalid_type`, `missing`, `empty`, `too_many_items`, `blank`, `invalid_characters`,
+   Codes: `invalid_type`, `missing`, `empty`, `too_many_items`, `blank`, `invalid_encoding`,
+   `invalid_characters`,
    `out_of_range`, `invalid_format`, `unknown_value`. When `items` itself is wrong (missing, not an
    array, empty, too many), the items aren't inspected.
 3. Domain value objects check their own invariants, so invalid objects can't exist even when the

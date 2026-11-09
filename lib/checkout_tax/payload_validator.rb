@@ -8,6 +8,7 @@ module CheckoutTax
     ITEM_FIELD_CHECKS = {
       "description" => lambda do |value|
         return ["invalid_type", "must be a string"] unless value.is_a?(String)
+        return ["invalid_encoding", "must be valid UTF-8"] unless LineItem.valid_text?(value)
         return ["blank", "must not be blank"] if value.strip.empty?
 
         if value.match?(LineItem::CONTROL_CHARACTERS)
@@ -38,7 +39,9 @@ module CheckoutTax
         ["invalid_type", "must be true or false"] unless [true, false].include?(value)
       end,
       "reference" => lambda do |value|
-        ["invalid_type", "must be a string"] unless value.is_a?(String)
+        return ["invalid_type", "must be a string"] unless value.is_a?(String)
+
+        ["invalid_encoding", "must be valid UTF-8"] unless LineItem.valid_text?(value)
       end
     }.freeze
 

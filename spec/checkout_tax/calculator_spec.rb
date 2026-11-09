@@ -34,6 +34,13 @@ RSpec.describe CheckoutTax::Calculator do
     )
   end
 
+  it "treats invalid UTF-8 in a JSON body as invalid input, not as a bug" do
+    body = %({"items":[{"description":"caf\xC3","quantity":1,"unit_price":"1.00",) +
+           %("tax_class":"general","imported":false}]})
+
+    expect { calculator.call(CheckoutTax::JsonPayload.parse(body.b)) }.to raise_error(CheckoutTax::InvalidPayloadError)
+  end
+
   it "applies the configured item limit" do
     small = described_class.new(max_items: 1)
 

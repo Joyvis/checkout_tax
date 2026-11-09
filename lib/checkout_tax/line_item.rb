@@ -11,13 +11,18 @@ module CheckoutTax
     MAX_QUANTITY = 1_000_000_000
     MAX_UNIT_PRICE = Money.new(cents: 99_999_999_999) # 999999999.99
 
+    # UTF-8 (or plain ASCII in any encoding), so it can be printed and serialised safely.
+    def self.valid_text?(value)
+      value.is_a?(String) && value.valid_encoding? && (value.encoding == Encoding::UTF_8 || value.ascii_only?)
+    end
+
     INVARIANTS = {
-      description: ->(value) { value.is_a?(String) && !value.strip.empty? && !value.match?(CONTROL_CHARACTERS) },
+      description: ->(value) { valid_text?(value) && !value.strip.empty? && !value.match?(CONTROL_CHARACTERS) },
       quantity: ->(value) { value.is_a?(Integer) && value.between?(1, MAX_QUANTITY) },
       unit_price: ->(value) { value.is_a?(Money) && value.cents <= MAX_UNIT_PRICE.cents },
       tax_class: ->(value) { TaxClass.valid?(value) },
       imported: ->(value) { [true, false].include?(value) },
-      reference: ->(value) { value.nil? || value.is_a?(String) }
+      reference: ->(value) { value.nil? || valid_text?(value) }
     }.freeze
 
     def initialize(reference: nil, **attributes)

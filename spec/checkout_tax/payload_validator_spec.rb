@@ -80,6 +80,23 @@ RSpec.describe CheckoutTax::PayloadValidator do
     end
   end
 
+  describe "text encoding" do
+    invalid_utf8 = "caf\xC3".dup.force_encoding(Encoding::UTF_8)
+    binary = "caf\xC3\xA9".b
+
+    { "description" => [invalid_utf8, binary], "reference" => [invalid_utf8, binary] }.each do |field, values|
+      values.each do |value|
+        it "reports invalid_encoding for #{field} in #{value.encoding}" do
+          expect(item_errors(field => value)).to eq([["items[0].#{field}", "invalid_encoding"]])
+        end
+      end
+    end
+
+    it "accepts ASCII text in another encoding" do
+      expect(item_errors("description" => "book".encode(Encoding::US_ASCII))).to be_empty
+    end
+  end
+
   it "collects every error across items" do
     payload = build(:payload, items: [build(:item_payload, quantity: 0),
                                       build(:item_payload, tax_class: "toys", imported: "no")])
