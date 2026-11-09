@@ -274,6 +274,8 @@ end
 ```ruby
 # app/controllers/checkout_taxes_controller.rb
 class CheckoutTaxesController < ApplicationController
+  # Authenticate and authorise the caller as for any other endpoint.
+
   def create
     payload = CheckoutTax::JsonPayload.parse(request.raw_post)
     receipt = Rails.configuration.x.checkout_tax.call(payload, correlation_id: request.request_id)
@@ -310,6 +312,11 @@ CALCULATOR = CheckoutTax::Calculator.new(logger: Logger.new($stdout))
 
 For metrics without `ActiveSupport::Notifications`, write an adapter with an `instrument` method;
 [ADR 0008](docs/adr/0008-observability-contracts.md#compatibility) has a ten-line StatsD example.
+
+Behind HTTP, cap the request body **before** it reaches the application — at the proxy (for
+example nginx `client_max_body_size`) or in a Rack middleware. By the time a controller runs, Rack
+has already read the body, and Rails parses JSON bodies on its own (for example to log
+parameters), so `JsonPayload`'s byte limit can't protect that path.
 
 ### Configuration from the environment
 
@@ -370,7 +377,8 @@ runtime. [ADR 0004](docs/adr/0004-tax-rules-as-composable-objects.md) explains w
 
 ## Limits and scaling
 
-- Defaults: 1,000 items and 1 MB of JSON per request, both configurable.
+- Defaults: 1,000 items and 1 MB of JSON per request, both configurable. Behind HTTP, also cap the
+  body size at the proxy or in Rack ([see Rails](#rails)).
 - At those limits a calculation takes a few milliseconds and well under 10 MB of memory (measured
   in [ADR 0010](docs/adr/0010-capacity-and-scaling.md)). Latency percentiles come from your
   monitoring through the `calculate.checkout_tax` event.

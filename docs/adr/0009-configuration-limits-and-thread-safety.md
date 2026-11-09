@@ -43,6 +43,12 @@ max_items: Integer(ENV.fetch("CHECKOUT_TAX_MAX_ITEMS", CheckoutTax::Calculator::
 
 The byte limit is checked first because parsing is where memory is spent (ADR 0010).
 
+`max_bytes` protects callers that hand the library a raw body directly: jobs, queue consumers, the
+CLI (which reads at most `max_bytes + 1` bytes). Behind HTTP it comes too late: the server has
+already read the body, and frameworks such as Rails may parse JSON bodies themselves before the
+controller runs. There, the body size must be capped before the application — at the proxy or in
+a Rack middleware.
+
 ### Thread safety
 
 - Value objects (`Money`, `LineItem`, `Basket`, `Receipt`) are immutable `Data` instances.
