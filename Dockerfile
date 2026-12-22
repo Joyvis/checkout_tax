@@ -1,6 +1,6 @@
 # Development image, used by the dev container and for plain `docker run`.
 # The Ruby version must match .ruby-version.
-FROM ruby:4.0.9-slim-trixie
+FROM ruby:4.0.10-slim-trixie
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends build-essential git \
