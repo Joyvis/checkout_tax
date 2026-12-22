@@ -2,6 +2,8 @@
 
 Sales tax and import duty for checkout carts, with itemised receipts. A dependency-free Ruby gem.
 
+- [Use case](#use-case)
+- [How it was built](#how-it-was-built)
 - [Overview](#overview)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
@@ -12,6 +14,37 @@ Sales tax and import duty for checkout carts, with itemised receipts. A dependen
 - [Limits and scaling](#limits-and-scaling)
 - [Development](#development)
 - [Project structure](#project-structure)
+
+## Use case
+
+**Problem.** A shop needs the taxes on a cart at checkout: basic sales tax and import duty, each
+with its own exemptions and rounding, shown line by line on a receipt. A mistake here means a
+wrong total at the moment the customer pays.
+
+**Solution.** A small library that the shop's application calls with the cart's line items. It
+validates the input, applies each tax rule, rounds per rule and returns an itemised receipt. It
+has no runtime dependencies and is safe to share across threads.
+
+**Result.** 127 specs, including byte-for-byte acceptance tests on reference baskets and a
+concurrency spec; 10 architecture decision records; CI that runs specs, lint and the gem build on
+every push.
+
+## How it was built
+
+Built with an AI coding agent in under four hours, with the engineering decisions kept in human
+hands:
+
+- **Decisions first.** The rules for the agent live in [AGENTS.md](AGENTS.md): three layers, no
+  global state, money in integer cents, tests first. Every design choice is an
+  [architecture decision record](docs/adr/). The agent reads them before changing behaviour and
+  must propose a new ADR instead of silently contradicting one.
+- **Tests as the contract.** Each change starts from a failing spec, and the reference baskets
+  must match their expected receipts byte for byte.
+- **Small, reviewable steps.** Atomic commits in Conventional Commits format, each one green
+  (`bundle exec rake`): value objects, tax rules, policy, receipt, validation, adapters and CLI,
+  then a hardening pass on input limits, text encoding and error messages.
+- **Production habits from day one.** Dev container, CI with actions pinned to commit SHAs,
+  Dependabot, a changelog and semantic versioning.
 
 ## Overview
 
